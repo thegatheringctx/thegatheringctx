@@ -721,6 +721,7 @@ function escT(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,
     <a href="/testimonies" class="t-more">Read more stories &rarr;</a>
   </div>
   <style>
+    @media(min-width:901px){#hp-testimonies{grid-template-columns:repeat(2,1fr);}}
     .t-share{margin-top:40px;display:flex;align-items:center;gap:20px 28px;flex-wrap:wrap;}
     .t-share p{font-family:var(--sans);font-size:1rem;color:rgba(255,255,255,0.8);max-width:46ch;margin:0;}
     .t-more{font-family:var(--sans);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#c8a96e;text-decoration:underline;text-underline-offset:3px;}
@@ -806,7 +807,7 @@ function escT(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,
 <style>
   .story{padding:96px 56px;background:#0a0a0a;border-top:1px solid var(--border);}
   .story .sec-title{margin-bottom:40px;}
-  .story-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:1200px;}
+  .story-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
   .story-card{margin:0;background:#111;border:1px solid #1a1a1a;}
   .story-card picture,.story-card img{display:block;width:100%;height:340px;object-fit:cover;}
   .story-card figcaption{padding:28px 30px 32px;font-family:var(--sans);font-size:1rem;line-height:1.75;color:rgba(255,255,255,0.8);}
