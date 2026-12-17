@@ -223,6 +223,23 @@
     });
   }
 
+  // Sticky Plan a Visit / Give bar for phones. Slides up once the visitor
+  // scrolls past the first screen, so it never covers the hero.
+  function addMobileBar() {
+    var path = normalize(location.pathname);
+    if (/^\/(visit|generosity|admin|check-in)/.test(path)) return;
+    if (document.querySelector(".mob-bar")) return;
+    var bar = document.createElement("nav");
+    bar.className = "mob-bar";
+    bar.setAttribute("aria-label", "Quick actions");
+    bar.innerHTML = '<a href="/visit" class="mb-visit">Plan a Visit</a><a href="/generosity" class="mb-give">Give</a>';
+    document.body.appendChild(bar);
+    document.body.classList.add("has-mob-bar");
+    function check() { bar.classList.toggle("show", (window.scrollY || 0) > (window.innerHeight * 0.6)); }
+    window.addEventListener("scroll", check, { passive: true });
+    check();
+  }
+
   function mount() {
     var header = document.getElementById("site-header");
     var footer = document.getElementById("site-footer");
@@ -233,6 +250,7 @@
     addSkipLink();
     wire();
     addReveals();
+    addMobileBar();
   }
 
   if (document.readyState === "loading") {

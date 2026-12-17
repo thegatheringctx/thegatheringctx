@@ -328,6 +328,24 @@
 <!-- Sunday service Event schema is injected by JS below so its date always
      rolls to the upcoming Sunday and never goes stale. -->
 <!-- build: 2026-06-09 09:00:00 -->
+<style id="readability">
+  /* Readability pass, Dec 2026: larger labels, buttons and body text, and
+     brighter secondary text, so every age can read the page comfortably. */
+  :root{--muted:rgba(255,255,255,0.78);}
+  body .hero-eyebrow{font-size:0.8rem;}
+  body .btn-white,body .btn-outline,body .btn-gold,body .btn-subtle,body .btn-dark,body .btn-border,body .connect-btn,body .ss-btn,body .news-btn,body .p-btn{font-size:0.82rem;}
+  body .btn-outline{color:rgba(255,255,255,0.85);}
+  body .cs-label,body .s-label,body .w-label,body .sec-label,body .conv-num,body .found-num,body .step-tag,body .k-label,body .ss-label,body .news-label,body .foundations-label,body .testimonies-label,body .scripture-ref{font-size:0.76rem;}
+  body .cs-sub,body .s-ref,body .ss-meta,body .ss-series,body .news-sub,body .p-sub{font-size:1rem;}
+  body .w-body{font-size:1.05rem;color:#4a4238;}
+  body .conv-body,body .found-body,body .step-body,body .k-body{font-size:1rem;}
+  body .testimony-quote{font-size:1rem;}
+  body .testimony-name{font-size:0.8rem;}
+  body .step-link{font-size:0.8rem;color:rgba(255,255,255,0.85);}
+  body .p-input,body .p-textarea,body .news-input,body .connect-input{font-size:1rem;}
+  @media(max-width:700px){body .btn-white,body .btn-dark{font-size:0.8rem;}body .hero-eyebrow{font-size:0.72rem;}}
+  @media(max-width:480px){body .hero-eyebrow{font-size:0.7rem;}body .conv-num,body .found-num{font-size:0.72rem;}body .testimony-quote{font-size:1rem;}}
+</style>
 </head>
 <body>
 
@@ -363,6 +381,10 @@
   .ss-btn-gold:hover{filter:brightness(1.08);}
   .ss-btn-outline{border-color:rgba(255,255,255,0.62);color:rgba(255,255,255,0.75);}
   .ss-btn-outline:hover{border-color:var(--gold);color:#fff;}
+  .ss-facts{list-style:none;display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px;padding:0;}
+  .ss-facts li{font-family:var(--sans);font-size:0.95rem;color:#f5f0e8;}
+  .ss-facts span{display:block;font-size:0.7rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);margin-bottom:3px;}
+  @media(max-width:640px){.ss-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;}}
   @media(max-width:640px){.service-strip{padding:26px 24px;}.ss-inner{flex-direction:column;align-items:flex-start;gap:20px;}.ss-actions{width:100%;}.ss-btn{flex:1;justify-content:center;}}
 </style>
 <section class="service-strip" aria-label="Join us this Sunday">
@@ -372,9 +394,16 @@
       <h2 class="ss-date" id="ss-date">This Sunday</h2>
       <p class="ss-meta">5:00 PM &nbsp;&middot;&nbsp; Cleburne Conference Center &nbsp;&middot;&nbsp; 1501 W Henderson St</p>
       <p class="ss-series" id="ss-series" hidden></p>
+      <ul class="ss-facts" aria-label="Good to know">
+        <li><span>Doors open</span>4:30 PM</li>
+        <li><span>Service</span>About 90 minutes</li>
+        <li><span>Parking</span>Large lot on site</li>
+        <li><span>Kids</span>Babies through age 12</li>
+        <li><span>Dress</span>Come as you are</li>
+      </ul>
     </div>
     <div class="ss-actions">
-      <a href="#" class="ss-btn ss-btn-gold" id="ss-cal" role="button">Add to Calendar</a>
+      <a href="#" class="ss-btn ss-btn-gold" id="ss-cal" role="button">Add Sundays to Calendar</a>
       <a href="https://maps.google.com/?q=1501+W+Henderson+St+Cleburne+TX+76033" target="_blank" rel="noopener" class="ss-btn ss-btn-outline">Get Directions &rarr;</a>
     </div>
   </div>
@@ -416,8 +445,8 @@
     var ics=[
       'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//The Gathering CTX//Sunday Service//EN',
       'CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
-      'UID:sunday-'+day+'@gatheringctx.org','DTSTAMP:'+stamp(new Date()),
-      'DTSTART:'+day+'T170000','DTEND:'+day+'T183000',
+      'UID:sunday-weekly@gatheringctx.org','DTSTAMP:'+stamp(new Date()),
+      'DTSTART:'+day+'T170000','DTEND:'+day+'T183000','RRULE:FREQ=WEEKLY;BYDAY=SU',
       'SUMMARY:The Gathering CTX Sunday Service',
       'LOCATION:Cleburne Conference Center\\, 1501 W Henderson St\\, Cleburne\\, TX 76033',
       'DESCRIPTION:Sundays at 5 PM. Come as you are. Walk with victory.',
@@ -426,7 +455,7 @@
     var blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
-    a.href=url; a.download='the-gathering-sunday.ics';
+    a.href=url; a.download='the-gathering-sundays.ics';
     document.body.appendChild(a); a.click();
     setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},100);
   });
@@ -489,6 +518,42 @@
 </section>
 
 <script>
+// When the newest message has no audio yet (it is still coming this Sunday),
+// label it as upcoming and put the most recent recorded message in the player.
+async function showLastPlayable(upcoming) {
+  const player = document.getElementById('sermon-player');
+  const fallbackLinks = '<a href="https://www.youtube.com/@thegatheringctx" target="_blank" rel="noopener" style="color:#c8a96e">Watch on YouTube</a> &nbsp;&middot;&nbsp; <a href="https://podcasts.apple.com/us/podcast/the-gathering-ctx/id1892510293" target="_blank" rel="noopener" style="color:#c8a96e">Apple Podcasts</a>';
+  try {
+    const lbl = document.querySelector('#sermon-left .s-label');
+    if (lbl) lbl.textContent = 'Coming This Sunday';
+    const list = await fetch('/sermons/data/index.json').then(r => r.ok ? r.json() : []);
+    const sorted = list.slice().sort((a, b) => String(b.preachedOn || '').localeCompare(String(a.preachedOn || '')));
+    for (const item of sorted.slice(0, 6)) {
+      if (upcoming && item.slug && upcoming.slug && item.slug === upcoming.slug) continue;
+      if (upcoming && item.title === upcoming.title) continue;
+      const d = await fetch('/sermons/data/' + item.slug + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
+      if (!d || !d.podcastUrl) continue;
+      const m = d.podcastUrl.match(/episodes\/(\d+)/);
+      const when = d.preachedOn ? new Date(d.preachedOn + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '';
+      const head = '<p style="font-family:var(--sans);font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:#c8a96e;margin-bottom:10px">Catch Up on Last Week</p>' +
+        '<p style="font-size:1.4rem;font-weight:300;margin-bottom:4px">' + escT(d.title) + '</p>' +
+        '<p style="font-family:var(--sans);font-size:.95rem;color:rgba(255,255,255,0.78);margin-bottom:16px">' + escT(d.passage || '') + (when ? ' &middot; ' + when : '') + '</p>';
+      if (m) {
+        player.innerHTML = head + '<div id="buzzsprout-player-' + m[1] + '"></div>';
+        const sc = document.createElement('script');
+        sc.src = 'https://www.buzzsprout.com/2608288/' + m[1] + '.js?container_id=buzzsprout-player-' + m[1] + '&player=small';
+        sc.charset = 'utf-8';
+        document.body.appendChild(sc);
+      } else {
+        player.innerHTML = head + '<audio controls preload="none" style="width:100%;max-width:500px"><source src="' + escT(d.podcastUrl) + '" type="audio/mpeg"></audio>';
+      }
+      return;
+    }
+  } catch (e) {}
+  player.innerHTML = '<p style="color:rgba(255,255,255,0.78);font-size:1rem">' + fallbackLinks + '</p>';
+}
+function escT(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
 (async () => {
   try {
     const res = await fetch('https://ktuapfiexhlladgkuauc.supabase.co/functions/v1/weekly-content-deploy', {
@@ -525,8 +590,7 @@
           '<audio controls preload="none" style="width:100%;max-width:500px"><source src="' + s.podcast_url + '" type="audio/mpeg"></audio>';
       }
     } else {
-      document.getElementById('sermon-player').innerHTML =
-        '<p style="color:rgba(255,255,255,0.62);font-size:.85rem">Podcast coming soon.</p>';
+      await showLastPlayable(s);
     }
   } catch(e) {
     console.error('Sermon load error:', e);
@@ -553,10 +617,15 @@
   <p class="scripture-ref">Acts 2:42</p>
 </div>
 
-<section class="convictions">
-  <p class="sec-label">What We Believe</p>
-  <h2 class="sec-title">Four Convictions that shape everything we do.</h2>
-  <div class="conv-grid">
+<section class="convictions beliefs-tabs">
+  <p class="sec-label">What We Believe &amp; How We Live</p>
+  <h2 class="sec-title">What shapes everything we do.</h2>
+  <div class="bt-tabs" role="tablist" aria-label="Convictions and foundations">
+    <button class="bt-tab active" role="tab" id="bt-t1" aria-selected="true" aria-controls="bt-p1">Four Convictions</button>
+    <button class="bt-tab" role="tab" id="bt-t2" aria-selected="false" aria-controls="bt-p2" tabindex="-1">Four Foundations</button>
+  </div>
+  <div class="bt-panel" role="tabpanel" id="bt-p1" aria-labelledby="bt-t1">
+    <div class="conv-grid">
     <div class="conv-item">
       <p class="conv-num">01</p>
       <h3 class="conv-title">We will proclaim Christ. Fearlessly.</h3>
@@ -578,11 +647,9 @@
       <p class="conv-body">A victorious Church is not built on one gifted leader. It is built on activated sons and daughters. Every believer carries presence and proclamation. Ministry is not reserved for the platform. It belongs to every person in the room.</p>
     </div>
   </div>
-</section>
-<section class="foundations">
-  <p class="foundations-label">How We Live</p>
-  <h2 class="foundations-title">Four Foundations that shape our life together.</h2>
-  <div class="found-grid">
+  </div>
+  <div class="bt-panel" role="tabpanel" id="bt-p2" aria-labelledby="bt-t2" hidden>
+    <div class="found-grid">
     <div class="found-item">
       <p class="found-num">01</p>
       <h3 class="found-title">Word-Driven</h3>
@@ -604,13 +671,33 @@
       <p class="found-body">A victorious Church is built on activated sons and daughters. Every believer carries presence and proclamation. Ministry is not reserved for the platform. It belongs to every person in the room.</p>
     </div>
   </div>
+  </div>
+  <p class="bt-more"><a href="/beliefs">Read our full statement of faith &rarr;</a></p>
 </section>
+<style>
+  .beliefs-tabs .sec-title{margin-bottom:32px;}
+  .bt-tabs{display:flex;gap:0;margin-bottom:28px;border-bottom:1px solid #2a2a2a;flex-wrap:wrap;}
+  .bt-tab{font-family:var(--sans);font-size:0.85rem;letter-spacing:0.12em;text-transform:uppercase;background:none;border:none;border-bottom:2px solid transparent;color:rgba(255,255,255,0.7);padding:14px 22px;cursor:pointer;margin-bottom:-1px;transition:color .2s,border-color .2s;}
+  .bt-tab:hover{color:#fff;}
+  .bt-tab.active{color:#fff;border-bottom-color:var(--gold);}
+  .beliefs-tabs .found-grid{margin-top:0;}
+  .bt-more{margin-top:28px;font-family:var(--sans);font-size:0.9rem;}
+  .bt-more a{color:var(--gold);text-decoration:underline;text-underline-offset:3px;}
+  @media(max-width:480px){.bt-tab{flex:1;padding:12px 8px;font-size:0.78rem;}}
+</style>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.bt-tab'));
+  function show(i){tabs.forEach(function(t,j){var on=i===j;t.classList.toggle('active',on);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){show(i);});t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var n=(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;show(n);tabs[n].focus();}});});
+})();
+</script>
 
 
 <section class="testimonies">
   <p class="testimonies-label">From Our Family</p>
   <h2 class="testimonies-title">What people are saying.</h2>
-  <div class="testimonies-grid">
+  <div class="testimonies-grid" id="hp-testimonies">
     <div class="testimony">
       <p class="testimony-quote">I shared a prayer request for my brand new grandson with a few ladies at church the other night, and not only did they pray (and we received the answer to the prayer that night, praise God!), but they also gave me info and resources to help. Real community! So thankful!</p>
       <p class="testimony-name">Partner</p>
@@ -628,6 +715,39 @@
       <p class="testimony-name">Partner, 75 years in the faith</p>
     </div>
   </div>
+  <div class="t-share">
+    <p>What has God done in your life? Your story could be the encouragement someone else needs.</p>
+    <a href="/testimonies" class="btn-gold">Share Your Story</a>
+    <a href="/testimonies" class="t-more">Read more stories &rarr;</a>
+  </div>
+  <style>
+    @media(min-width:901px){#hp-testimonies{grid-template-columns:repeat(2,1fr);}}
+    .t-share{margin-top:40px;display:flex;align-items:center;gap:20px 28px;flex-wrap:wrap;}
+    .t-share p{font-family:var(--sans);font-size:1rem;color:rgba(255,255,255,0.8);max-width:46ch;margin:0;}
+    .t-more{font-family:var(--sans);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#c8a96e;text-decoration:underline;text-underline-offset:3px;}
+  </style>
+  <script>
+  (function(){
+    var SUPA='https://ktuapfiexhlladgkuauc.supabase.co';
+    var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0dWFwZmlleGhsbGFkZ2t1YXVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1MjI0MTgsImV4cCI6MjA5NDA5ODQxOH0.Dp9OIWU_D8ioGaITj9_fVeVfIL9dYaGwRUK4hrJ_YVM';
+    function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    fetch(SUPA+'/rest/v1/testimonies?status=eq.approved&select=display_name,body,created_at&order=created_at.desc&limit=4',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+      .then(function(r){return r.ok?r.json():[];})
+      .then(function(rows){
+        if(!rows||!rows.length) return; // keep the four stories already on the page
+        var grid=document.getElementById('hp-testimonies');
+        var keep=[].slice.call(grid.querySelectorAll('.testimony')).slice(0,Math.max(0,4-rows.length));
+        grid.innerHTML='';
+        rows.forEach(function(t){
+          var raw=String(t.body||''); var body=raw.length>420?esc(raw.slice(0,raw.lastIndexOf(' ',400)))+'&hellip;':esc(raw);
+          var d=document.createElement('div'); d.className='testimony';
+          d.innerHTML='<p class="testimony-quote">'+body+'</p><p class="testimony-name">'+esc(t.display_name||'Partner')+'</p>';
+          grid.appendChild(d);
+        });
+        keep.forEach(function(k){grid.appendChild(k);});
+      }).catch(function(){});
+  })();
+  </script>
 </section>
 
 <section class="steps">
@@ -667,11 +787,34 @@
   </div>
 </section>
 
-<div class="photos">
-  <picture><source srcset="/hero-room.webp" type="image/webp"><img src="/hero-room.jpg" alt="Worship at The Gathering CTX" width="1024" height="683" loading="lazy" decoding="async"></picture>
-  <picture><source srcset="/gather-03.webp" type="image/webp"><img src="/gather-03.jpg" alt="Community at The Gathering CTX" width="1247" height="935" loading="lazy" decoding="async"></picture>
-  <picture><source srcset="/gather-07.webp" type="image/webp"><img src="/gather-07.jpg" alt="The Gathering CTX" width="1247" height="935" loading="lazy" decoding="async"></picture>
-</div>
+<section class="story" aria-label="Our story">
+  <div class="story-head">
+    <p class="sec-label">Our Story</p>
+    <h2 class="sec-title">From a barn in Blum<br><em style="font-style:italic;color:rgba(255,255,255,0.7)">to a room in Cleburne.</em></h2>
+  </div>
+  <div class="story-grid">
+    <figure class="story-card">
+      <picture><source srcset="/gather-07.webp" type="image/webp"><img src="/gather-07.jpg" alt="The first gatherings, under a barn roof in Blum, Texas" width="1247" height="935" loading="lazy" decoding="async"></picture>
+      <figcaption><span>March 2026 &middot; Blum, Texas</span>A barn. The Word. A hunger for something real. No stage production, no polished program. What we had was the Word of God, the presence of the Holy Spirit, and a barn full of people who were hungry for something real.</figcaption>
+    </figure>
+    <figure class="story-card">
+      <picture><source srcset="/hero-room.webp" type="image/webp"><img src="/hero-room.jpg" alt="Worship at the Cleburne Conference Center" width="1024" height="683" loading="lazy" decoding="async"></picture>
+      <figcaption><span>Today &middot; Cleburne Conference Center</span>Not another program. A people. Every Sunday at 5:00 PM we gather to worship, open the Word, and build a family on mission. There is a seat at the table for you.</figcaption>
+    </figure>
+  </div>
+  <p class="story-more"><a href="/our-story" class="btn-border">Read the whole story &rarr;</a></p>
+</section>
+<style>
+  .story{padding:96px 56px;background:#0a0a0a;border-top:1px solid var(--border);}
+  .story .sec-title{margin-bottom:40px;}
+  .story-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+  .story-card{margin:0;background:#111;border:1px solid #1a1a1a;}
+  .story-card picture,.story-card img{display:block;width:100%;height:340px;object-fit:cover;}
+  .story-card figcaption{padding:28px 30px 32px;font-family:var(--sans);font-size:1rem;line-height:1.75;color:rgba(255,255,255,0.8);}
+  .story-card figcaption span{display:block;font-size:0.74rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+  .story-more{margin-top:36px;}
+  @media(max-width:800px){.story{padding:64px 24px;}.story-grid{grid-template-columns:1fr;}.story-card picture,.story-card img{height:240px;}}
+</style>
 
 <section class="kids">
   <div class="kids-photo"><div class="kids-photo-overlay"></div></div>
@@ -699,7 +842,7 @@
     <input class="p-input" type="email" name="email" placeholder="Your email (optional)">
     <textarea class="p-textarea" name="request" placeholder="Share your prayer request..." required></textarea>
     <button class="p-btn" type="submit">Send My Request</button>
-    <p class="p-msg" id="prayer-success">We received your request. Our team will be praying.</p>
+    <p class="p-msg" id="prayer-success">We received your request. Our team will be praying. <a href="/prayer-guide" style="color:#c8a96e;text-decoration:underline;text-underline-offset:2px">Pray along with our prayer guide &rarr;</a></p>
   </form>
 </section>
 
@@ -733,7 +876,7 @@
           </div>
         </div>
         <a href="https://www.facebook.com/thegatheringctx" target="_blank" rel="noopener"
-          style="display:inline-block;margin-top:1rem;font-family:system-ui,sans-serif;font-size:.85rem;color:rgba(255,255,255,0.62);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:2px">
+          style="display:inline-block;margin-top:1rem;font-family:system-ui,sans-serif;font-size:.95rem;color:rgba(255,255,255,0.78);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:2px">
           See all posts on Facebook &rarr;
         </a>
       </div>
@@ -748,7 +891,7 @@
           style="display:block;text-decoration:none;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:2.5rem 2rem;text-align:center;transition:border-color .2s">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.4" style="margin-bottom:1.25rem"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="rgba(255,255,255,.4)" stroke="none"/></svg>
           <div style="font-family:system-ui,sans-serif;font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:.5rem">@thegatheringctx</div>
-          <div style="font-family:system-ui,sans-serif;font-size:.875rem;color:rgba(255,255,255,0.62);line-height:1.6;margin-bottom:1.5rem">Photos, moments, and glimpses of what God is doing in our community. Follow along on Instagram.</div>
+          <div style="font-family:system-ui,sans-serif;font-size:1rem;color:rgba(255,255,255,0.78);line-height:1.6;margin-bottom:1.5rem">Photos, moments, and glimpses of what God is doing in our community. Follow along on Instagram.</div>
           <span style="display:inline-block;font-family:system-ui,sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:.5rem 1.25rem">Follow on Instagram</span>
         </a>
       </div>
@@ -762,7 +905,7 @@
         <a href="https://www.youtube.com/@thegatheringctx" target="_blank" rel="noopener"
           style="display:block;text-decoration:none;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:2.5rem 2rem;text-align:center">
           <div style="font-family:system-ui,sans-serif;font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:.5rem">The Gathering CTX</div>
-          <div style="font-family:system-ui,sans-serif;font-size:.875rem;color:rgba(255,255,255,0.62);line-height:1.6;margin-bottom:1.5rem">Full sermons, every week. Subscribe and never miss a message.</div>
+          <div style="font-family:system-ui,sans-serif;font-size:1rem;color:rgba(255,255,255,0.78);line-height:1.6;margin-bottom:1.5rem">Full sermons, every week. Subscribe and never miss a message.</div>
           <span style="display:inline-block;font-family:system-ui,sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:.5rem 1.25rem">Watch on YouTube</span>
         </a>
       </div>
@@ -776,7 +919,7 @@
         <a href="https://podcasts.apple.com/us/podcast/the-gathering-ctx/id1892510293" target="_blank" rel="noopener"
           style="display:block;text-decoration:none;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:2.5rem 2rem;text-align:center">
           <div style="font-family:system-ui,sans-serif;font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:.5rem">We Walk With Victory</div>
-          <div style="font-family:system-ui,sans-serif;font-size:.875rem;color:rgba(255,255,255,0.62);line-height:1.6;margin-bottom:1.5rem">Listen on the go. Apple Podcasts and Spotify, new episodes weekly.</div>
+          <div style="font-family:system-ui,sans-serif;font-size:1rem;color:rgba(255,255,255,0.78);line-height:1.6;margin-bottom:1.5rem">Listen on the go. Apple Podcasts and Spotify, new episodes weekly.</div>
           <span style="display:inline-block;font-family:system-ui,sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:.5rem 1.25rem">Apple Podcasts</span>
         </a>
         <a href="https://open.spotify.com/show/0Wy33N5PgLrtGZtFcI9uaj" target="_blank" rel="noopener"
@@ -795,28 +938,28 @@
 <!-- EVENTS SECTION -->
 <section style="background:#0f0f0f;border-top:1px solid #1a1a1a;padding:5rem 3rem;">
   <div style="max-width:900px;margin:0 auto;">
-    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.6rem;letter-spacing:0.22em;text-transform:uppercase;color:#c8a96e;margin-bottom:16px;">What's Coming</p>
+    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.76rem;letter-spacing:0.22em;text-transform:uppercase;color:#c8a96e;margin-bottom:16px;">What's Coming</p>
     <h2 style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:300;color:#fff;margin-bottom:8px;">Upcoming at The Gathering</h2>
-    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.9rem;color:rgba(255,255,255,0.62);margin-bottom:3rem;">Stay connected with everything happening in the life of The Gathering CTX.</p>
+    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:1rem;color:rgba(255,255,255,0.78);margin-bottom:3rem;">Stay connected with everything happening in the life of The Gathering CTX.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:#1a1a1a;">
       <div style="background:#0f0f0f;padding:2rem;">
-        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:#c8a96e;margin-bottom:8px;">Every Sunday</p>
+        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.74rem;letter-spacing:0.2em;text-transform:uppercase;color:#c8a96e;margin-bottom:8px;">Every Sunday</p>
         <h3 style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:1.1rem;font-weight:500;color:#fff;margin-bottom:8px;">The Gathering</h3>
-        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.85rem;color:rgba(255,255,255,0.62);line-height:1.7;">5:00 PM &nbsp;&bull;&nbsp; Cleburne Conference Center<br>1501 W. Henderson St., Cleburne TX</p>
+        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:1rem;color:rgba(255,255,255,0.78);line-height:1.7;">5:00 PM &nbsp;&bull;&nbsp; Cleburne Conference Center<br>1501 W. Henderson St., Cleburne TX</p>
       </div>
       <div style="background:#0f0f0f;padding:2rem;">
-        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:#c8a96e;margin-bottom:8px;">Coming Up</p>
+        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.74rem;letter-spacing:0.2em;text-transform:uppercase;color:#c8a96e;margin-bottom:8px;">Coming Up</p>
         <h3 style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:1.1rem;font-weight:500;color:#fff;margin-bottom:8px;">Belong &amp; Become</h3>
-        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.85rem;color:rgba(255,255,255,0.62);line-height:1.7;">Partnership class for anyone ready to go deeper, held several times a year. <a href="/belong" style="color:#c8a96e;text-decoration:underline;text-underline-offset:2px;">See the next date and reserve your seat</a>.</p>
+        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:1rem;color:rgba(255,255,255,0.78);line-height:1.7;">Partnership class for anyone ready to go deeper, held several times a year. <a href="/belong" style="color:#c8a96e;text-decoration:underline;text-underline-offset:2px;">See the next date and reserve your seat</a>.</p>
       </div>
       <div style="background:#0f0f0f;padding:2rem;">
-        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:#c8a96e;margin-bottom:8px;">Current Series</p>
+        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.74rem;letter-spacing:0.2em;text-transform:uppercase;color:#c8a96e;margin-bottom:8px;">Current Series</p>
         <h3 id="hp-series-title" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:1.1rem;font-weight:500;color:#fff;margin-bottom:8px;">Verse by Verse</h3>
-        <p id="hp-series-blurb" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.85rem;color:rgba(255,255,255,0.62);line-height:1.7;">We are walking verse by verse through Scripture together this season. Join us Sundays at 5:00 PM. <a href="/sermons" style="color:#c8a96e;text-decoration:underline;text-underline-offset:2px;">Catch up on past weeks</a>.</p>
+        <p id="hp-series-blurb" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:1rem;color:rgba(255,255,255,0.78);line-height:1.7;">We are walking verse by verse through Scripture together this season. Join us Sundays at 5:00 PM. <a href="/sermons" style="color:#c8a96e;text-decoration:underline;text-underline-offset:2px;">Catch up on past weeks</a>.</p>
       </div>
     </div>
     <div style="margin-top:2rem;text-align:center;">
-      <a href="https://gatheringctx.churchcenter.com/calendar" target="_blank" rel="noopener" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.65rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.62);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:2px;">View Full Calendar &rarr;</a>
+      <a href="https://gatheringctx.churchcenter.com/calendar" target="_blank" rel="noopener" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.8rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.62);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:2px;">View Full Calendar &rarr;</a>
     </div>
   </div>
 </section>
