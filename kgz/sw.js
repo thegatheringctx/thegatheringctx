@@ -16,6 +16,17 @@ self.addEventListener('fetch',e=>{
   // Only ever handle our own origin. Supabase/YouTube/etc pass straight through.
   if(url.origin!==self.location.origin) return;
   const p=url.pathname;
+  // core-b.js carries the weekly devos and changes every Sunday under the same
+  // ?v= tag, so always ask the network first. The cached copy is offline only.
+  if(p==='/app/core-b.js'){
+    e.respondWith(
+      fetch(req,{cache:'no-cache'}).then(res=>{
+        if(res && res.status===200){ const cp=res.clone(); caches.open(V).then(c=>c.put(req,cp)); }
+        return res;
+      }).catch(()=>caches.match(req))
+    );
+    return;
+  }
   const isAsset = p.indexOf('/app/')===0 || p.indexOf('/img/')===0;
   if(isAsset){
     e.respondWith(
