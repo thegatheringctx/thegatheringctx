@@ -6,6 +6,28 @@
   },
   "sections": [
     {
+      "label": "January 2 to February 10",
+      "title": "40 Days of Prayer and Fasting",
+      "cards": [
+        {
+          "date": "Jan 2 to Feb 10",
+          "title": "Take a Day",
+          "body": "Nobody carries all forty days. We carry them together. Pick a day to fast and pray, see each week's prayer target, and read a Scripture every day.",
+          "linkHref": "/fast",
+          "linkLabel": "Sign Up and See the Targets",
+          "expires": "2027-02-10"
+        },
+        {
+          "date": "Wednesdays, Jan 6 to Feb 10",
+          "title": "Wednesday Prayer Nights",
+          "body": "6:30 PM at the Cleburne Conference Center. Worship, prayer, and room for the Holy Spirit to move. Come as you are. We close on February 10 with communion.",
+          "linkHref": "/fast",
+          "linkLabel": "What to Expect",
+          "expires": "2027-02-10"
+        }
+      ]
+    },
+    {
       "label": "Discipleship",
       "title": "Belong and Become",
       "cards": [
@@ -45,8 +67,8 @@
       "cards": [
         {
           "date": "Now Preaching",
-          "title": "Colossians: Rooted / All of Him",
-          "body": "The supremacy of Christ and what it means to be rooted in Him. We are walking verse by verse through Colossians this season.",
+          "title": "Verse by Verse, Book by Book",
+          "body": "We preach straight through books of the Bible, one passage at a time. See the series we're in right now and catch up on past messages.",
           "linkHref": "/sermons",
           "linkLabel": "Listen to Messages"
         },
