@@ -20,3 +20,10 @@
   for = "/app/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# core-b.js holds the weekly devos. The Sunday deploy rewrites it without
+# changing ?v=, so browsers must revalidate it. Must stay after /app/*.
+[[headers]]
+  for = "/app/core-b.js"
+  [headers.values]
+    Cache-Control = "no-cache"
