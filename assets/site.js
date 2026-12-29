@@ -240,6 +240,14 @@
     check();
   }
 
+  // Click tracking for Google Analytics (see /assets/clicks.js).
+  function addClickTracking() {
+    if (/^\/(admin|check-in)/.test(normalize(location.pathname))) return;
+    var s = document.createElement("script");
+    s.src = "/assets/clicks.js";
+    document.head.appendChild(s);
+  }
+
   function mount() {
     var header = document.getElementById("site-header");
     var footer = document.getElementById("site-footer");
@@ -251,6 +259,7 @@
     wire();
     addReveals();
     addMobileBar();
+    addClickTracking();
   }
 
   if (document.readyState === "loading") {
